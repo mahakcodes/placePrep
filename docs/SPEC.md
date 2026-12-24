@@ -1,6 +1,7 @@
-# PlacePrep: Project Spec + AI Builder Prompt (v3)
+# PlacePrep: Project Spec + AI Builder Prompt (v4)
 
 > **How this file works**
+>
 > - Save it in the repo as `docs/SPEC.md`. It is the single source of truth.
 > - **Part A** = rules the AI builder must follow. Short. Read it every session.
 > - **Part B** = the full spec. Do NOT read all of it. Read only the sections the current phase needs (see the Phase Read Map, Section 28).
@@ -9,9 +10,11 @@
 ## Copy-paste session prompts (the human pastes these into the editor)
 
 **First session:**
+
 > Read `docs/SPEC.md` Part A, then only the Part B sections listed for Phase 1 in the Phase Read Map (Section 28). Create `AGENTS.md` (copy of Part A rules), `PROGRESS.md` (template in Section 27), `.gitignore`, `.env.example`. Build Phase 1 only, following the token rules. Stop when Phase 1 acceptance criteria pass and print the HUMAN TODO list.
 
 **Every later session:**
+
 > Read `AGENTS.md` and `PROGRESS.md` only. Continue with the next unfinished phase, reading only its sections from `docs/SPEC.md` per the Phase Read Map. Same rules. Stop at the phase boundary and print the HUMAN TODO list.
 
 ---
@@ -19,9 +22,11 @@
 # PART A: BUILDER RULES (AI reads fully, every session)
 
 ## A1. Goal
+
 Build **PlacePrep**: a spaced-repetition DSA tracker with analytics, RAG over the user's notes, and a human-approved study-planning agent. Next.js + TypeScript + Neon Postgres (pgvector) on a **$0 stack**. The repo will be public on GitHub and the app deployed on Vercel, so code quality, tests, and README matter.
 
 ## A2. TOKEN RULES (strict, the human is on a free plan)
+
 1. Never re-read the whole spec. Read only the sections for the current phase. Never re-read files you just wrote.
 2. Chat replies must be **8 lines or fewer**. Do not paste code into chat. The files are the output.
 3. Create many files in **one action**. Change existing files with **targeted patches**, never by rewriting a whole file for a small change.
@@ -34,6 +39,7 @@ Build **PlacePrep**: a spaced-repetition DSA tracker with analytics, RAG over th
 10. If something is ambiguous, pick the simplest option and log it in `docs/DECISIONS.md` (one line). Ask questions only when truly blocked, and ask them all in one message.
 
 ## A3. Phase workflow
+
 1. Read `PROGRESS.md`, then only the phase's spec sections.
 2. Post a plan of at most 10 bullets, then build without waiting for approval.
 3. Implement, typecheck, run tests, fix.
@@ -42,6 +48,7 @@ Build **PlacePrep**: a spaced-repetition DSA tracker with analytics, RAG over th
 6. **Stop.** Do not start the next phase.
 
 ## A4. Hard constraints
+
 - Stack exactly as in Section 3. Check current stable versions in the official docs, pin exact versions (Section 24).
 - Everything must run **locally on macOS (Node 24) against the remote Neon database** (Section 23): no Docker, no local Postgres, no Playwright. Never open, read, print, or edit any `.env*` file.
 - TypeScript strict. No `any` without a one-line reason.
@@ -50,12 +57,14 @@ Build **PlacePrep**: a spaced-repetition DSA tracker with analytics, RAG over th
 - `AI_MOCK=true` must make every AI feature return deterministic fake data, so UI work and tests never burn the free LLM quota.
 
 ## A5. [HUMAN-OWNED] files
+
 These files are what the human will be questioned on in interviews:
 `sm2.ts`, `weakness.ts`, `schema.ts`, `chunking.ts`, `retrieval.ts`, `loop.ts`, `rag-eval.ts`.
 
 **Mode: `IMPLEMENT_AND_EXPLAIN` (default).** Implement them fully with unit tests, put short comments on every non-obvious line, and also write `docs/LEARN.md` (append per file): plain-language explanation, the key formula or algorithm, 3 likely interview questions with short answers. If the human says `MODE=STUB`, write only the signatures, tests, and TODO comments, and leave the logic to the human.
 
 ## A6. Git rules
+
 - Commit locally after each completed chunk.
 - Run `git push` only if the human has already authenticated git on this machine. If a push fails or asks for credentials, stop and list it in HUMAN TODO.
 - Commit messages: `feat:`, `fix:`, `test:`, `docs:`, `chore:` prefixes, one line, imperative.
@@ -63,15 +72,19 @@ These files are what the human will be questioned on in interviews:
 - `.gitignore` must include `.env*` (except `.env.example`), `node_modules`, `.next`, `coverage`.
 
 ## A7. Stop and hand over to the human when you need
+
 A secret, an account, an OAuth setup, a production deployment, a real-world measurement (latency, users), or anything outside the editor. Do not fake these. Add them to HUMAN TODO.
 
 ## A8. HUMAN TODO output format
+
 End every phase with a block exactly like:
+
 ```
 HUMAN TODO
 [ ] <action>  (where / command / link)
 [ ] ...
 ```
+
 Only include things the human must do manually. Be specific (exact env var names, exact commands).
 
 ---
@@ -85,6 +98,7 @@ Only include things the human must do manually. Be specific (exact env var names
 ---
 
 ## 0. Note
+
 The builder rules are in Part A above and replace the old Section 0. See the Phase Read Map (Section 28) for what to read per phase.
 
 ---
@@ -98,6 +112,7 @@ The builder rules are in Part A above and replace the old Section 0. See the Pha
 **Target users:** B.Tech students preparing for internships and placements (initial users: classmates and juniors).
 
 **Success criteria (resume-facing):**
+
 - Deployed live at $0 with a public demo that works with one click and no login.
 - 30+ real users.
 - Tested SM-2 scheduler (high coverage on that module).
@@ -121,22 +136,22 @@ The builder rules are in Part A above and replace the old Section 0. See the Pha
 
 ## 3. Tech stack (all free tier)
 
-| Layer | Choice | Notes |
-|---|---|---|
-| Framework | **Next.js (App Router) + TypeScript** | Single codebase for UI and API |
-| Styling | **Tailwind CSS** (+ optional shadcn/ui) | |
-| Charts | **Recharts** | Radar/bar charts. Heatmap is a custom SVG/CSS grid component |
-| Database | **Neon Postgres (free)** + **pgvector** | Enable with `CREATE EXTENSION IF NOT EXISTS vector;` |
-| ORM / migrations | **Drizzle ORM** + drizzle-kit | Use raw SQL for vector and full-text queries |
-| DB driver | `@neondatabase/serverless` | |
-| Auth | **Auth.js (next-auth v5)**, JWT sessions | Google provider + Credentials provider (demo user only) |
-| Validation | **Zod** | All API inputs and all LLM outputs |
-| LLM + embeddings | **Google Gemini API (free tier)** via official SDK | Model names come from env vars. Verify current model names and free limits in Google's docs before building |
-| Email (optional) | **Resend** (free tier) | Weekly digest |
-| Scheduled jobs | **GitHub Actions cron** calling protected `/api/cron/*` routes | Vercel Hobby cron is limited, so use GitHub Actions as the primary scheduler |
-| Testing | **Vitest** (unit + integration). No Playwright (manual smoke testing instead) | |
-| CI | **GitHub Actions** | lint, typecheck, test, build |
-| Hosting | **Vercel Hobby** (app) + **Neon** (DB) | |
+| Layer            | Choice                                                                        | Notes                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Framework        | **Next.js (App Router) + TypeScript**                                         | Single codebase for UI and API                                                                              |
+| Styling          | **Tailwind CSS** (+ optional shadcn/ui)                                       |                                                                                                             |
+| Charts           | **Recharts**                                                                  | Radar/bar charts. Heatmap is a custom SVG/CSS grid component                                                |
+| Database         | **Neon Postgres (free)** + **pgvector**                                       | Enable with `CREATE EXTENSION IF NOT EXISTS vector;`                                                        |
+| ORM / migrations | **Drizzle ORM** + drizzle-kit                                                 | Use raw SQL for vector and full-text queries                                                                |
+| DB driver        | `@neondatabase/serverless`                                                    |                                                                                                             |
+| Auth             | **Auth.js (next-auth v5)**, JWT sessions                                      | Google provider + Credentials provider (demo user only)                                                     |
+| Validation       | **Zod**                                                                       | All API inputs and all LLM outputs                                                                          |
+| LLM + embeddings | **Google Gemini API (free tier)** via official SDK                            | Model names come from env vars. Verify current model names and free limits in Google's docs before building |
+| Email (optional) | **Resend** (free tier)                                                        | Weekly digest                                                                                               |
+| Scheduled jobs   | **GitHub Actions cron** calling protected `/api/cron/*` routes                | Vercel Hobby cron is limited, so use GitHub Actions as the primary scheduler                                |
+| Testing          | **Vitest** (unit + integration). No Playwright (manual smoke testing instead) |                                                                                                             |
+| CI               | **GitHub Actions**                                                            | lint, typecheck, test, build                                                                                |
+| Hosting          | **Vercel Hobby** (app) + **Neon** (DB)                                        |                                                                                                             |
 
 **Do not use:** Render free Postgres (expires after ~30 days), Supabase free (pauses when idle), any paid tier.
 
@@ -162,6 +177,7 @@ Vercel: Next.js App Router
 ```
 
 **Layering rule (keep business logic pure and testable):**
+
 - `src/lib/domain/*`: pure functions (SM-2, weakness score, streaks, heatmap). No DB, no network, no `Date.now()` calls (accept `now` as a parameter).
 - `src/lib/db/*`: schema and queries.
 - `src/lib/ai/*`: LLM client, prompts, retrieval, agent. Wrapped behind interfaces so tests can mock them.
@@ -373,7 +389,11 @@ CREATE INDEX idx_chunks_tsv       ON note_chunks USING gin (tsv);
 Pure function, no I/O:
 
 ```ts
-export type Sm2State = { easeFactor: number; intervalDays: number; repetitions: number };
+export type Sm2State = {
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+};
 export type Sm2Result = Sm2State & { nextReviewOn: string /* YYYY-MM-DD */ };
 
 export function reviewSm2(
@@ -387,6 +407,7 @@ export function reviewSm2(
 **UI quality mapping (4 buttons):** Forgot = 1, Hard = 3, Good = 4, Easy = 5.
 
 **Algorithm:**
+
 1. If `quality < 3`: `repetitions = 0`, `intervalDays = 1`. (Ease factor still updated below.)
 2. Else:
    - `repetitions == 0` -> `intervalDays = 1`
@@ -399,11 +420,13 @@ export function reviewSm2(
 6. `nextReviewOn = today + intervalDays`.
 
 **Initial state when a problem is first logged:**
+
 - Solved, no hints, within typical time -> `ease=2.5, interval=1, reps=1, next=today+1`
 - Solved with hints -> `ease=2.3, interval=1, reps=0, next=today+1`
 - Not solved -> `ease=2.1, interval=1, reps=0, next=today+1`
 
 **Required unit tests (minimum):**
+
 - Forgot resets repetitions to 0 and interval to 1
 - Interval sequence for repeated "Good": 1, 6, then multiplied by EF
 - EF never drops below 1.3 or exceeds 3.0
@@ -428,6 +451,7 @@ Topics with fewer than 3 problems return `{ status: 'insufficient-data' }` and a
 The weights are constants in one place and documented. Tests must cover empty input, a single topic, ties, and the insufficient-data case.
 
 ### 7.3 Streak and heatmap (`streak.ts`, `heatmap.ts`)
+
 - **Activity day** = any day with at least one problem logged or one review done, in the **user's timezone**.
 - **Current streak** = consecutive activity days ending today (or yesterday, so the streak is not lost before the user has had a chance to practice today).
 - **Longest streak** = max consecutive run.
@@ -441,72 +465,80 @@ The weights are constants in one place and documented. Tests must cover empty in
 All routes: authenticate via session (except public profile and cron), validate input with Zod, return JSON `{ data }` or `{ error: { code, message } }`. Use proper HTTP status codes. Scope every query by session `user_id`.
 
 ### Problems
-| Method | Route | Purpose |
-|---|---|---|
-| POST | `/api/problems` | Create a problem (+ topics, initial SM-2 state). Triggers async chunk+embed if notes exist |
-| GET | `/api/problems?topic=&difficulty=&q=&cursor=&limit=` | List with filters and cursor pagination |
-| GET | `/api/problems/:id` | Detail, including review history |
-| PATCH | `/api/problems/:id` | Edit. Re-embed if notes changed |
-| DELETE | `/api/problems/:id` | Delete (cascade) |
+
+| Method | Route                                                | Purpose                                                                                    |
+| ------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| POST   | `/api/problems`                                      | Create a problem (+ topics, initial SM-2 state). Triggers async chunk+embed if notes exist |
+| GET    | `/api/problems?topic=&difficulty=&q=&cursor=&limit=` | List with filters and cursor pagination                                                    |
+| GET    | `/api/problems/:id`                                  | Detail, including review history                                                           |
+| PATCH  | `/api/problems/:id`                                  | Edit. Re-embed if notes changed                                                            |
+| DELETE | `/api/problems/:id`                                  | Delete (cascade)                                                                           |
 
 ### Reviews
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/api/reviews/due` | Problems with `next_review_on <= today` (user's tz), oldest first |
-| POST | `/api/reviews` | Body `{ problemId, quality }`. Runs `reviewSm2`, updates problem, inserts review row, in one transaction |
+
+| Method | Route              | Purpose                                                                                                  |
+| ------ | ------------------ | -------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/reviews/due` | Problems with `next_review_on <= today` (user's tz), oldest first                                        |
+| POST   | `/api/reviews`     | Body `{ problemId, quality }`. Runs `reviewSm2`, updates problem, inserts review row, in one transaction |
 
 ### Analytics
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/api/analytics/summary` | Totals, solved this week vs goal, streaks |
-| GET | `/api/analytics/topics` | Per-topic counts + weakness scores |
-| GET | `/api/analytics/heatmap` | 365-day activity |
-| GET | `/api/analytics/time-by-difficulty` | Avg and median solve time |
+
+| Method | Route                               | Purpose                                   |
+| ------ | ----------------------------------- | ----------------------------------------- |
+| GET    | `/api/analytics/summary`            | Totals, solved this week vs goal, streaks |
+| GET    | `/api/analytics/topics`             | Per-topic counts + weakness scores        |
+| GET    | `/api/analytics/heatmap`            | 365-day activity                          |
+| GET    | `/api/analytics/time-by-difficulty` | Avg and median solve time                 |
 
 ### Profile
-| Method | Route | Purpose |
-|---|---|---|
-| PATCH | `/api/me` | Update username, timezone, weekly goal, privacy toggles, digest toggle |
-| GET | `/api/public/:username` | Public stats (no auth). 404 if the profile is not public. Never exposes email or notes unless `show_notes_publicly` |
+
+| Method | Route                   | Purpose                                                                                                             |
+| ------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| PATCH  | `/api/me`               | Update username, timezone, weekly goal, privacy toggles, digest toggle                                              |
+| GET    | `/api/public/:username` | Public stats (no auth). 404 if the profile is not public. Never exposes email or notes unless `show_notes_publicly` |
 
 ### Integrations
-| Method | Route | Purpose |
-|---|---|---|
-| POST | `/api/integrations/codeforces/import` | Fetch recent accepted submissions for the saved handle from Codeforces' public API, dedupe by `(platform, external_id)`, create problems. Handle 429/timeouts with retry + backoff. Cap to the last 50 per import |
+
+| Method | Route                                 | Purpose                                                                                                                                                                                                           |
+| ------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/integrations/codeforces/import` | Fetch recent accepted submissions for the saved handle from Codeforces' public API, dedupe by `(platform, external_id)`, create problems. Handle 429/timeouts with retry + backoff. Cap to the last 50 per import |
 
 ### AI (see Section 11)
-| Method | Route | Purpose |
-|---|---|---|
-| POST | `/api/ai/tag-suggest` | Suggest topics + difficulty |
-| POST | `/api/ai/ask` | RAG question over the user's notes |
-| POST | `/api/ai/coach` | Run the agent, return a *proposed* plan |
-| POST | `/api/ai/coach/plans/:id/decision` | Body `{ decision: 'approve'|'reject' }` |
+
+| Method | Route                              | Purpose                                 |
+| ------ | ---------------------------------- | --------------------------------------- |
+| POST   | `/api/ai/tag-suggest`              | Suggest topics + difficulty             |
+| POST   | `/api/ai/ask`                      | RAG question over the user's notes      |
+| POST   | `/api/ai/coach`                    | Run the agent, return a _proposed_ plan |
+| POST   | `/api/ai/coach/plans/:id/decision` | Body `{ decision: 'approve'             | 'reject' }` |
 
 ### Cron (header `Authorization: Bearer ${CRON_SECRET}`)
-| Method | Route | Purpose |
-|---|---|---|
-| POST | `/api/cron/demo-reset` | Wipe and reseed the demo user from fixtures (no API calls) |
-| POST | `/api/cron/digest` | Send weekly digest to users with `digest_enabled` |
+
+| Method | Route                  | Purpose                                                    |
+| ------ | ---------------------- | ---------------------------------------------------------- |
+| POST   | `/api/cron/demo-reset` | Wipe and reseed the demo user from fixtures (no API calls) |
+| POST   | `/api/cron/digest`     | Send weekly digest to users with `digest_enabled`          |
 
 ---
 
 ## 9. Pages and UX
 
-| Route | Description |
-|---|---|
-| `/` | Landing page: one-line pitch, screenshot/GIF, **"Try Demo (no login)"** button, "Sign in with Google" |
-| `/dashboard` | **Revise Today** list (top), weekly goal progress, streak, mini heatmap, weakest 3 topics with "practice next" |
-| `/review` | Focused session: show one problem at a time (title, link, pattern summary hidden until reveal), four buttons: Forgot / Hard / Good / Easy. Shows the next due date after each answer |
-| `/problems` | Table with filters (topic, difficulty, search). Link to add |
-| `/problems/new` | Form with fields from Section 6. "Suggest tags" button (AI). Notes in a textarea |
-| `/problems/[id]` | Detail, review history timeline, edit/delete |
-| `/analytics` | Topic radar/bar chart, full 365-day heatmap, time-by-difficulty, weakness table |
-| `/ask` | Chat-style box: ask about your notes. Answers show cited problems as links. Shows "not found in your notes" when appropriate |
-| `/coach` | "Plan my week" button -> shows proposed plan -> **Approve / Reject**. Approved plan appears as a weekly checklist |
-| `/settings` | Username, timezone, goal, public profile toggle, notes-public toggle, Codeforces handle + import button, digest toggle |
-| `/u/[username]` | Public, no auth: stats, heatmap, topic chart, difficulty split |
+| Route            | Description                                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`              | Landing page: one-line pitch, screenshot/GIF, **"Try Demo (no login)"** button, "Sign in with Google"                                                                                |
+| `/dashboard`     | **Revise Today** list (top), weekly goal progress, streak, mini heatmap, weakest 3 topics with "practice next"                                                                       |
+| `/review`        | Focused session: show one problem at a time (title, link, pattern summary hidden until reveal), four buttons: Forgot / Hard / Good / Easy. Shows the next due date after each answer |
+| `/problems`      | Table with filters (topic, difficulty, search). Link to add                                                                                                                          |
+| `/problems/new`  | Form with fields from Section 6. "Suggest tags" button (AI). Notes in a textarea                                                                                                     |
+| `/problems/[id]` | Detail, review history timeline, edit/delete                                                                                                                                         |
+| `/analytics`     | Topic radar/bar chart, full 365-day heatmap, time-by-difficulty, weakness table                                                                                                      |
+| `/ask`           | Chat-style box: ask about your notes. Answers show cited problems as links. Shows "not found in your notes" when appropriate                                                         |
+| `/coach`         | "Plan my week" button -> shows proposed plan -> **Approve / Reject**. Approved plan appears as a weekly checklist                                                                    |
+| `/settings`      | Username, timezone, goal, public profile toggle, notes-public toggle, Codeforces handle + import button, digest toggle                                                               |
+| `/u/[username]`  | Public, no auth: stats, heatmap, topic chart, difficulty split                                                                                                                       |
 
 **UX requirements:**
+
 - Responsive (mobile first). Keyboard accessible. Visible focus states. Sufficient colour contrast.
 - Loading skeletons and empty states on every data view.
 - Dark mode (optional).
@@ -518,12 +550,14 @@ All routes: authenticate via session (except public profile and cron), validate 
 ## 10. Authentication and demo mode
 
 **Auth.js config:**
+
 - Providers: **Google** (real users) and **Credentials** (used only for the demo user, no password form, triggered by a server-side "Try Demo" action that signs in the seeded demo user by fixed id).
 - JWT session strategy. Session carries `userId`, `isDemo`.
 - On first Google sign-in, create the `users` row. Generate a unique `username` suggestion from the name.
 - Middleware protects every route except `/`, `/login`, `/u/*`, `/api/public/*`, `/api/cron/*` (cron has its own secret check).
 
 **Demo mode requirements:**
+
 - One click on **"Try Demo"** -> lands on `/dashboard` with realistic data. No signup, no email.
 - Demo data (generated by `scripts/seed-demo.ts`, deterministic with a seeded RNG): about 70 problems over the last 120 days, spread across 12+ topics with varied strength, notes on most problems, an existing review history, a visible heatmap and streak, several problems due today.
 - **Precomputed embeddings** for demo notes are stored in `fixtures/demo-embeddings.json`, so resetting the demo never calls the LLM API.
@@ -536,12 +570,14 @@ All routes: authenticate via session (except public profile and cron), validate 
 ## 11. AI features
 
 General rules for all AI code:
+
 - All LLM calls go through `src/lib/ai/gemini.ts`, which implements: timeout, retry with exponential backoff and jitter on 429/5xx, and a typed error `AiUnavailableError`. Callers catch it and show a graceful message.
 - **All LLM output is untrusted.** Parse with Zod; on failure retry once with a repair prompt; then fall back.
 - **User notes are untrusted input** (prompt injection). Put them in clearly delimited blocks, tell the model to treat them as data, and never give the model write-capable tools.
 - Model names and embedding dimension come from env vars. No hardcoded model strings in logic.
 
 ### 11.1 Smart tag suggestion (`tagging.ts`)
+
 - Input: title, optional notes/pattern summary.
 - Output (Zod-validated JSON): `{ topics: TopicSlug[1..3], difficulty: 'easy'|'medium'|'hard', confidence: number }`.
 - `TopicSlug` is an enum of the canonical topics in Section 6. Anything outside the enum is dropped.
@@ -551,6 +587,7 @@ General rules for all AI code:
 ### 11.2 RAG over notes: "Ask your notes"
 
 **Ingestion (on create/update of a problem with notes):**
+
 1. Build a document: `"{title} | topics: {topics} | pattern: {pattern_summary}\n{notes}"`.
 2. Chunk with `chunking.ts` [HUMAN-OWNED]. Configurable strategy so it can be evaluated:
    - **Strategy A:** one chunk per problem.
@@ -559,18 +596,21 @@ General rules for all AI code:
 4. Run ingestion AFTER the response is sent using Next.js `after()` (from `next/server`) or the platform's `waitUntil`; check the current Next.js docs for the exact API in the installed version. A plain un-awaited promise is NOT reliable on Vercel serverless (the function can freeze after responding). Add a retry path: problems whose chunks are missing or stale are re-embedded on next edit and by a lightweight pending-embeddings check on `/ask`. Never fail the save.
 
 **Retrieval (`retrieval.ts` [HUMAN-OWNED]):**
+
 - Embed the query (query task type).
 - Strategy 1 **vector only**: top-k by cosine distance, filtered by `user_id`.
 - Strategy 2 **hybrid**: vector top-20 + full-text (`tsv @@ plainto_tsquery`) top-20, merged with **Reciprocal Rank Fusion** (`score = sum(1 / (60 + rank))`), return top-k (default 5).
 - Always filter by `user_id` in SQL.
 
 **Answer generation (`answer.ts`):**
+
 - Prompt contains only the retrieved chunks, each labelled with its problem id and title.
 - Output must cite problem ids. The server **verifies every cited id exists in the retrieved set**; uncited or invalid citations are removed.
 - **Abstain rule:** if the best retrieval score is below a threshold (tunable, documented), or the model says it cannot answer from the chunks, return "I couldn't find that in your notes." Do not guess.
 - Response shape: `{ answer: string, citations: { problemId, title }[], abstained: boolean }`.
 
 **Evaluation harness (`scripts/eval/rag-eval.ts` [HUMAN-OWNED]):**
+
 - `eval-set.json`: 30 to 50 questions, each with `expectedProblemIds` (ground truth), built against a fixed eval dataset (the demo data works).
 - Metrics: **hit@1, hit@3, MRR**, plus **abstention accuracy** (questions that have no answer must abstain).
 - Compare: chunk strategy A vs B, vector vs hybrid. Output a markdown table into `docs/EVAL.md`.
@@ -579,15 +619,17 @@ General rules for all AI code:
 ### 11.3 Study Coach agent (tool calling + human approval)
 
 **Tools (all read-only except the final proposal, which is just data returned to the server):**
-| Tool | Returns |
-|---|---|
-| `get_due_reviews({ limit })` | Problems due or overdue |
-| `get_weak_topics({ limit })` | Topics ranked by weakness score |
-| `get_recent_activity({ days })` | Problems logged and reviews done |
-| `get_topic_coverage()` | Count per topic (to find untouched topics) |
-| `propose_plan(plan)` | Final step. Validates the plan against `PlanSchema` |
+
+| Tool                            | Returns                                             |
+| ------------------------------- | --------------------------------------------------- |
+| `get_due_reviews({ limit })`    | Problems due or overdue                             |
+| `get_weak_topics({ limit })`    | Topics ranked by weakness score                     |
+| `get_recent_activity({ days })` | Problems logged and reviews done                    |
+| `get_topic_coverage()`          | Count per topic (to find untouched topics)          |
+| `propose_plan(plan)`            | Final step. Validates the plan against `PlanSchema` |
 
 **Plan schema (Zod):**
+
 ```ts
 PlanSchema = {
   weekStart: 'YYYY-MM-DD',
@@ -606,6 +648,7 @@ PlanSchema = {
 ```
 
 **Agent loop (`loop.ts` [HUMAN-OWNED]):**
+
 - Max **6 iterations**. Hard timeout. If the limit is hit without `propose_plan`, return a graceful failure.
 - Tool arguments are validated with Zod before execution. Unknown tool names are rejected.
 - Every tool implementation scopes by the session `user_id`, which is injected server-side and never taken from model output.
@@ -616,20 +659,22 @@ PlanSchema = {
 **Tests:** mock the LLM and assert: loop terminates, invalid tool args are rejected, a plan referencing another user's problem is rejected, the iteration cap works, approval is required.
 
 ### 11.4 Optional later: weekly digest
+
 Resend email with: due count, streak, weakest topic, weekly goal progress. Sent by the `/api/cron/digest` route. Opt-in only, with an unsubscribe link in each email.
 
 ### 11.5 Quotas and cost protection (`limits.ts`)
 
 **Free-tier reality (checked in Google AI Studio, Dec 2026):** the text model allows 15 requests/min and **500 requests/day for the whole project (all users combined)**; the embedding model allows 100 requests/min and **1,000 requests/day for the whole project**. Daily limits reset at midnight **Pacific time**.
 
-| Feature | Normal user / day | Demo user / day |
-|---|---|---|
-| tag-suggest | 10 | 3 |
-| ask | 5 | 2 |
-| coach | 1 | 1 |
-| embed (ingestion), chunks | 60 | 0 (precomputed) |
+| Feature                   | Normal user / day | Demo user / day |
+| ------------------------- | ----------------- | --------------- |
+| tag-suggest               | 10                | 3               |
+| ask                       | 5                 | 2               |
+| coach                     | 1                 | 1               |
+| embed (ingestion), chunks | 60                | 0 (precomputed) |
 
 **Global caps (protect the shared project quota):**
+
 - Add table `ai_usage_global (day date, feature text, count int, PRIMARY KEY (day, feature))`. The day is computed in `America/Los_Angeles` to match Google's reset.
 - Text-model calls (tag, ask, every agent step, answer generation) are capped at **400/day total**. Embedding requests are capped at **800/day total**. Check and increment atomically before every upstream call.
 - When a global cap is hit, return HTTP 429 with "AI is busy today, try again tomorrow" and never call the API.
@@ -671,13 +716,15 @@ Resend email with: due count, streak, weakest topic, weekly goal progress. Sent 
 ## 14. Testing and CI
 
 **Unit tests (Vitest), must pass in CI:**
+
 - `sm2` (list in 7.1), `weakness`, `streak`, `heatmap`
 - Zod schemas for tagging, plan, and API inputs
 - Chunking (boundaries, overlap, empty notes)
 - RRF merge function
 - Quota logic
 
-**Integration tests** (against a Neon *branch* or a local Postgres with pgvector):
+**Integration tests** (against a Neon _branch_ or a local Postgres with pgvector):
+
 - Create problem -> due list -> review -> next date updated, in one transaction
 - Authorization isolation between two users
 - Cursor pagination correctness
@@ -740,6 +787,7 @@ DIGEST_FROM_EMAIL=
 ## 17. Build phases and acceptance criteria
 
 ### Phase 1: Foundation (Week 1)
+
 - Next.js + TypeScript + Tailwind scaffold, ESLint, Prettier, Vitest, CI running
 - Neon + Drizzle schema and migrations, topics seeded
 - Auth.js with Google; protected routes; `users` row creation
@@ -747,24 +795,28 @@ DIGEST_FROM_EMAIL=
 - **Done when:** a signed-in user can add, edit, delete, filter, and paginate problems; CI is green; deployed to Vercel.
 
 ### Phase 2: Spaced repetition (Week 2) [HUMAN-OWNED]
+
 - `sm2.ts` with full unit tests
 - Initial state on problem creation
 - `/api/reviews/due`, `/api/reviews` (transactional), `/review` session page, Revise Today on `/dashboard`
 - **Done when:** all SM-2 tests pass; reviewing updates the schedule and writes a `reviews` row; a problem reviewed as Good three times follows the 1 -> 6 -> ~15 day pattern.
 
 ### Phase 3: Analytics (Week 3)
+
 - `weakness.ts`, `streak.ts`, `heatmap.ts` with tests
 - Analytics endpoints, `/analytics` page, dashboard summary widgets
 - Public profile `/u/[username]` and privacy toggles
 - **Done when:** charts render from real data; timezone-edge tests pass; public profile works while logged out and respects privacy.
 
 ### Phase 4: Demo mode, performance, polish (Week 4)
+
 - `seed-demo.ts`, precomputed fixtures, "Try Demo" button, banner, nightly reset workflow
 - `seed-perf.ts` (10k and 50k rows); capture `EXPLAIN ANALYZE` before/after indexes in `docs/PERF.md`; measure dashboard p95
 - README with GIF, screenshots, architecture diagram
 - **Done when:** a stranger can reach a populated dashboard in one click; PERF.md contains real numbers; README complete. **Share with 20 to 30 classmates now.**
 
 ### Phase 5: Tag suggestion + Codeforces import (Week 5)
+
 - `gemini.ts` wrapper with retry/backoff and typed errors
 - Tagging feature with Zod validation and fallbacks
 - Quota system (`limits.ts`, `ai_usage`)
@@ -772,6 +824,7 @@ DIGEST_FROM_EMAIL=
 - **Done when:** malformed LLM output never breaks the UI; quotas return 429 with a friendly message; tagging tests pass.
 
 ### Phase 6: RAG (Week 6) [HUMAN-OWNED]
+
 - Chunking (strategies A and B), embedding ingestion, pgvector retrieval, hybrid RRF
 - Answer generation with citation verification and abstention
 - `/ask` page
@@ -779,11 +832,13 @@ DIGEST_FROM_EMAIL=
 - **Done when:** `docs/EVAL.md` has a table comparing at least 3 configurations on hit@1, hit@3, MRR, and abstention accuracy; every shown citation is verified to exist; no cross-user retrieval (tested).
 
 ### Phase 7: Study Coach agent (Week 7) [HUMAN-OWNED]
+
 - Tools, agent loop with iteration cap, plan schema, server-side re-validation
 - `/coach` page with Approve/Reject and weekly checklist
 - **Done when:** all agent tests pass with a mocked LLM; a proposed plan changes nothing until approved; plans referencing foreign or invalid problems are rejected.
 
 ### Phase 8: Final polish (Week 8, optional)
+
 - Weekly digest email, dark mode, PWA manifest, accessibility audit, Lighthouse pass
 - Final README, `docs/ARCHITECTURE.md` with a design-decisions section (why Postgres + pgvector, why RRF, why the agent is human-approved, why GitHub Actions for cron)
 
@@ -792,6 +847,7 @@ DIGEST_FROM_EMAIL=
 ## 18. README requirements
 
 The README must contain:
+
 1. One-line pitch + live link + **"Try Demo (no login)"** link
 2. Demo GIF and 3 to 4 screenshots
 3. Feature list
@@ -840,24 +896,54 @@ The README must contain:
 
 ---
 
-## 22. Design direction (so the UI is not generic)
+## 22. Design direction (final: warm neutral, black, one teal for data)
 
-**Style:** clean, minimal, calm, like Linear or Notion. Lots of whitespace, rounded-lg cards, subtle borders, no gradients or heavy shadows.
-- **Font:** Inter via `next/font` (system fallback).
-- **Colors (Tailwind tokens):** primary indigo-600; neutrals slate (bg slate-50, text slate-900, borders slate-200); success emerald-500; warning amber-500; danger rose-500. Dark mode optional later (slate-950 bg).
-- **Heatmap levels (light):** slate-100, indigo-200, indigo-300, indigo-500, indigo-700.
-- **Components:** shadcn/ui or plain Tailwind. Buttons: primary (indigo), secondary (outline), ghost.
-- **Charts:** Recharts, indigo-600 as the main series, light grid lines, no legends unless needed.
+Calm, editorial, neutral. Colour comes only from data and imagery, never from decoration. No gradients, no glass or blur, no shadows, no emoji, no rounded corners.
+
+**Tokens.** Define once in `src/app/globals.css` as CSS variables, and expose them to Tailwind v4 through `@theme` as `--color-*` names. Pages and components use **token class names only** (`bg-background`, `text-foreground`, `border-hairline`, ...). Raw hex values or palette classes such as `indigo-600` or `slate-50` anywhere in `src/` are a defect.
+
+| Token                | Value                                                 | Use                                           |
+| -------------------- | ----------------------------------------------------- | --------------------------------------------- |
+| `background`         | `#edece7`                                             | page                                          |
+| `surface`            | `#e4e3df`                                             | cards, alternate bands                        |
+| `hairline`           | `#cecdc9`                                             | 1px borders                                   |
+| `foreground`         | `#000000`                                             | primary text                                  |
+| `foreground-2`       | `#272726`                                             | secondary text                                |
+| `foreground-3`       | `#444443`                                             | muted text                                    |
+| `inverse`            | `#141314`                                             | inverted bands                                |
+| `inverse-foreground` | `#fcfcfd`                                             | text on inverse                               |
+| `primary`            | `#141414`                                             | primary button fill                           |
+| `primary-foreground` | `#fcfcfd`                                             | primary button label                          |
+| `accent`             | `#0d5c63`                                             | **data only**: charts, progress bars, heatmap |
+| `heat-0` to `heat-4` | `#d6d5d0`, `#b7d0d2`, `#7fb0b5`, `#3f8087`, `#0d5c63` | activity heatmap and chart tints              |
+
+`accent` is never used for backgrounds, panels, body text, or buttons. Focus rings use `foreground` (2px outline, 2px offset). Every cell and chart mark also carries a text label or tooltip, so meaning never depends on colour alone. Verify contrast: text pairs at least 4.5:1, chart marks at least 3:1 against their ground (teal `#0d5c63` on `#edece7` is roughly 6.5:1 by hand calculation, re-check in the browser).
+
+**Type.** One family, **Host Grotesk**, loaded with `next/font/google` (weights 400 and 500 only). If it is not available there, use Geist and log it in `docs/DECISIONS.md`. App sizes: page title 28px, section heading 20px, body 16px, small 13px. Numbers use `tabular-nums`. The large landing-page headline (about 6.6 times body size) is used only on the landing page.
+
+**Shape.** Corners are 0px everywhere (`--radius: 0`). Buttons and inputs are square. Borders are 1px `hairline`. Cards are flat `surface` fills, inset, with no shadow.
+
+**Buttons.** Primary: `primary` fill, `primary-foreground` label. Secondary: 1px `primary` border, transparent fill. Ghost: text only with an underline on hover. One primary button per view.
+
+**Layout.** Page container up to 1376px with a 24px margin on both sides. Section spacing regular, alternating `background` and `surface` bands where it helps grouping. No divider lines between bands.
+
+**Charts and heatmap.** One hue only (the teal ramp), neutral greys for secondary series. No rainbow palettes.
+
+**Dark mode.** None for now (light only). It can be added later by swapping token values.
 
 **Dashboard layout (desktop):**
+
 ```
 [ Top nav: Logo | Dashboard | Problems | Analytics | Ask | Coach | Settings | avatar ]
-[ Revise Today (card, list of due problems, "Start review" button)  |  Streak + weekly goal ]
-[ Mini heatmap (last 12 weeks)                                      |  Weakest 3 topics   ]
+[ Revise Today (list, "Start review" button)  |  Streak + weekly goal ]
+[ Mini heatmap (last 12 weeks)                |  Weakest 3 topics   ]
 ```
-**Review page:** one centered card. Title + link, "Show pattern" reveal button, then four buttons in a row: Forgot / Hard / Good / Easy, each showing the next interval (e.g. "Good, 6d"). Progress "3 of 12" at the top.
 
-**Mobile:** single column, bottom-aligned primary actions, sticky review buttons.
+**Review page:** one centered card. Title and link, a "Show pattern" reveal button, then four buttons in a row: Forgot / Hard / Good / Easy, each showing the next interval (for example "Good, 6d"). Progress "3 of 12" at the top.
+
+**Mobile:** single column, primary actions at the bottom, sticky review buttons.
+
+**Landing page:** built later (Phase 4) from `docs/LANDING_PROMPT.md`, once real screenshots exist.
 
 ## 23. Local development rules (macOS, VS Code, Kilo Code)
 
@@ -870,6 +956,7 @@ The README must contain:
 - Cron routes cannot be scheduled locally. Provide a `curl` example in `docs/DECISIONS.md` for manual testing.
 - Playwright is not used. Smoke testing is manual (HUMAN TODO).
 - The free agent models are weaker and every request carries large tool overhead, so keep tasks **small and precise**: one chunk of work per request, with exact file names and acceptance criteria.
+
 ## 24. Versions and documentation rule
 
 Before installing anything, check the **current stable version and docs** for Next.js, Auth.js, Drizzle, Zod, Tailwind, Recharts, Vitest, and the Gemini SDK. Pin exact versions in `package.json`. If an API in this spec differs from the current docs (for example `after()`, Auth.js config, or Gemini model names), **follow the docs** and log the change in `docs/DECISIONS.md`. Never copy outdated patterns from memory.
@@ -912,13 +999,13 @@ Status: <not started | in progress | done>
 
 ## 28. Phase Read Map (read ONLY these sections per phase, to save tokens)
 
-| Phase | Read these Part B sections |
-|---|---|
-| 1 Foundation | 1 (skim), 2, 3, 4, 5, 6 (users, topics, problems, problem_topics, indexes), 8 (Problems), 9, 10 (auth only), 13, 15, 22, 23, 24, 26 |
-| 2 Spaced repetition | 6 (reviews), 7.1, 8 (Reviews), 9 (dashboard, review) |
-| 3 Analytics | 7.2, 7.3, 8 (Analytics, Profile), 9 (analytics, public profile), 22 |
-| 4 Demo, perf, polish | 10 (demo), 14, 16, 18, 26 |
-| 5 Tagging, quotas, import | 6 (ai_usage), 11 (general), 11.1, 11.5, 12, 25 |
-| 6 RAG | 6 (note_chunks), 11.2, 14 |
-| 7 Agent | 6 (study_plans), 11.3, 14 |
-| 8 Polish | 11.4, 18, 19, 20, 21 |
+| Phase                     | Read these Part B sections                                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Foundation              | 1 (skim), 2, 3, 4, 5, 6 (users, topics, problems, problem_topics, indexes), 8 (Problems), 9, 10 (auth only), 13, 15, 22, 23, 24, 26 |
+| 2 Spaced repetition       | 6 (reviews), 7.1, 8 (Reviews), 9 (dashboard, review)                                                                                |
+| 3 Analytics               | 7.2, 7.3, 8 (Analytics, Profile), 9 (analytics, public profile), 22                                                                 |
+| 4 Demo, perf, polish      | 10 (demo), 14, 16, 18, 26                                                                                                           |
+| 5 Tagging, quotas, import | 6 (ai_usage), 11 (general), 11.1, 11.5, 12, 25                                                                                      |
+| 6 RAG                     | 6 (note_chunks), 11.2, 14                                                                                                           |
+| 7 Agent                   | 6 (study_plans), 11.3, 14                                                                                                           |
+| 8 Polish                  | 11.4, 18, 19, 20, 21                                                                                                                |
