@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const AiMockSchema = z
+  .string()
+  .transform((value) => value === "true" || value === "1")
+  .default(false);
+
 const EnvSchema = z.object({
   DATABASE_URL: z.string().url().optional(),
   DATABASE_URL_UNPOOLED: z.string().url().optional(),
@@ -15,12 +20,16 @@ const EnvSchema = z.object({
   DEMO_USER_ID: z.string().uuid().optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
   DIGEST_FROM_EMAIL: z.string().email().optional(),
-  AI_MOCK: z.coerce.boolean().default(false),
+  AI_MOCK: AiMockSchema,
 });
 
 type Env = z.infer<typeof EnvSchema>;
 
 let cachedEnv: Env | null = null;
+
+export function resetEnvCache(): void {
+  cachedEnv = null;
+}
 
 export function getEnv(): Env {
   if (cachedEnv) return cachedEnv;

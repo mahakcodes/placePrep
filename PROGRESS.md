@@ -20,7 +20,7 @@ Status: in progress
 - @types/node 26.6.12 for Vitest 5 peer dependency (requires >=24.0.0)
 - All env vars optional with defaults so builds/tests work without real .env values
 
-## HUMAN TODO (open)
+- Cleanup: removed invalid vercel.json and unused public SVGs, renamed vitest.config.ts to vitest.config.mts, fixed AI_MOCK parsing (only "true"/"1") with resetEnvCache(), pinned @types/node 24.19.5
 [ ] Create Neon project and set DATABASE_URL / DATABASE_URL_UNPOOLED
 [ ] Add Google OAuth credentials (AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET)
 [ ] Add Gemini API key (GEMINI_API_KEY)
