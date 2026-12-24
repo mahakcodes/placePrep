@@ -1,25 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
+  --background: #edece7;
+  --surface: #e4e3df;
+  --hairline: #cecdc9;
+  --foreground: #000000;
+  --foreground-2: #272726;
+  --foreground-3: #444443;
+  --inverse: #141314;
+  --inverse-foreground: #fcfcfd;
+  --primary: #141414;
+  --primary-foreground: #fcfcfd;
+  --accent: #0d5c63;
+  --heat-0: #d6d5d0;
+  --heat-1: #b7d0d2;
+  --heat-2: #7fb0b5;
+  --heat-3: #3f8087;
+  --heat-4: #0d5c63;
+  --radius: 0;
 }
 
-@theme inline {
+@theme {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-hairline: var(--hairline);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #020617;
-    --foreground: #f8fafc;
-  }
+  --color-foreground-2: var(--foreground-2);
+  --color-foreground-3: var(--foreground-3);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-heat-0: var(--heat-0);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --radius: 0;
+  --font-sans: var(--font-host-grotesk);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-host-grotesk);
 }
